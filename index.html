@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي المفاهيم المرجعية - نسخة التشويق</title>
+    <style>
+        :root { 
+            --primary: #1e3a8a; --gold: #d4af37; --success: #22c55e; 
+            --danger: #ef4444; --bg: #0f172a; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+            color: white; margin: 0; padding: 20px; overflow-x: hidden;
+        }
+
+        .container { 
+            max-width: 850px; margin: auto; background: rgba(255, 255, 255, 0.05); 
+            padding: 30px; border-radius: 30px; backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .header { 
+            text-align: center; margin-bottom: 30px; 
+            background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+            padding: 20px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* شريط التقدم */
+        .progress-container {
+            width: 100%; background: #334155; height: 12px; 
+            border-radius: 10px; margin-bottom: 25px; overflow: hidden;
+        }
+        .progress-bar {
+            width: 0%; height: 100%; background: linear-gradient(90deg, var(--gold), #fbbf24);
+            transition: width 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .definition-box { 
+            background: rgba(255, 255, 255, 0.95); padding: 35px; border-radius: 20px; 
+            font-size: 1.6rem; line-height: 1.8; color: #1e293b; 
+            border-right: 8px solid var(--gold); margin-bottom: 30px;
+            min-height: 150px; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .option-btn { 
+            padding: 22px; border: none; border-radius: 18px; 
+            background: #f8fafc; color: var(--primary); font-size: 1.25rem; font-weight: 900;
+            cursor: pointer; transition: all 0.2s ease;
+            box-shadow: 0 8px 0 #cbd5e1, 0 15px 20px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        
+        .option-btn:hover { transform: translateY(-3px); background: #ffffff; }
+        .option-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #cbd5e1; }
+
+        /* حركات التشويق */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .wrong-anim { animation: shake 0.4s ease-in-out; background: #fee2e2 !important; color: #b91c1c !important; }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .correct-anim { animation: bounce 0.5s ease; background: #dcfce7 !important; color: #15803d !important; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .stats { 
+            display: flex; justify-content: space-around; margin-top: 30px; 
+            font-size: 1.3rem; font-weight: bold; padding: 20px; 
+            background: rgba(255,255,255,0.05); border-radius: 20px; 
+        }
+
+        .footer { text-align: center; margin-top: 25px; color: #94a3b8; font-weight: bold; }
+
+        .start-btn { 
+            grid-column: span 2; background: var(--success); color: white; 
+            box-shadow: 0 10px 0 #166534; font-size: 1.6rem; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>⚡ تحدي المفاهيم الكبرى</h1>
+        <p>إعداد الأستاذة سعاد الأخريسي - بلمسات تشويقية</p>
+    </div>
+
+    <div class="progress-container"><div class="progress-bar" id="p-bar"></div></div>
+
+    <div id="game-content">
+        <div class="definition-box" id="definition-text">هل أنت مستعد لاختبار معلوماتك؟</div>
+        <div class="options-grid" id="options-container">
+            <button class="option-btn start-btn" onclick="startGame()">انطلق الآن 🎮</button>
+        </div>
+    </div>
+
+    <div class="stats">
+        <span style="color:var(--success)">🌟 نقاط: <span id="score">0</span></span>
+        <span style="color:var(--danger)">⚠️ أخطاء: <span id="mistakes">0</span></span>
+        <span style="color:var(--gold)">🧩 متبقي: <span id="remaining">0</span></span>
+    </div>
+    
+    <div class="footer">أتقن مفاهيمك.. تضمن نجاحك ❤️</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+<script>
+    const allConcepts = [
+        { term: "الإيمان", def: "التصديق الجازم بأركان الإيمان الستة." },
+        { term: "حقيقة الإيمان", def: "الجمع بين الاعتقاد بالقلب والإقرار باللسان والعمل بالجوارح." },
+        { term: "دلالة الإيمان بالغيب", def: "التصديق المطلق بكل ما أخبر به الله ورسوله مما لا يدرك بالحواس، وأثره في استقامة السلوك." },
+        { term: "الغيب", def: "كل ما غاب عن إدراك الحس، واستأثر الله تعالى بعلمه أو ما لا يمكن معرفته إلا عن طريق الوحي." },
+        { term: "العلم", def: "مجموع المعارف المكتسبة بالدراسة والتي يصل بها الباحث لمستوى الإحاطة بحقل من حقول المعرفة." },
+        { term: "الفلسفة الراشدة", def: "التفكير العقلي القائم على النظر والاستدلال للوصول للحقيقة، والتي لا تتعارض مع الوحي بل تعضده." },
+        { term: "الأمانة", def: "خلق ثابت في النفس يجعلك تحفظ وتؤدي ما عليك من حقوق." },
+        { term: "المسؤولية", def: "ما يدفع إلى القيام بالواجب، وتوجب على الإنسان تحمل تبعة ما كلف به." },
+        { term: "أقسام الفاحشة", def: "تنقسم إلى فواحش ظاهرة كالأفعال المشهودة وفواحش باطنة كالحقد والرياء." },
+        { term: "الأسرة", def: "ما ينتج عن رباط الزواج بين الرجل والمرأة من علاقات كالأبوة والبنوة والأمومة والمصاهرة." },
+        { term: "الزواج", def: "ميثاق تراض وترابط شرعي بين رجل وامرأة على وجه الدوام غايته الإحصان والعفاف." },
+        { term: "الطلاق", def: "حل ميثاق الزوجية، يمارسه الزوج والزوجة كل بحسب شروطه تحت مراقبة القضاء." },
+        { term: "رعاية الأطفال", def: "الاعتناء بالطفل والقيام بكل شؤونه بما يحقق له الحماية من الأخطار ونمو شخصيته." },
+        { term: "الصبر", def: "قدرة الإنسان على تحمل الشدائد والبلاء في ثبات ويقين دون جزع أو شكوى." },
+        { term: "اليقين", def: "العلم الحق الثابت الراسخ في القلب رسوخاً جازماً لا يخالطه شك ولا ظن." },
+        { term: "العفة", def: "الكف والامتناع عن كل ما حرم الله من الأقوال والأفعال والأحوال بشكل اختياري." },
+        { term: "الحياء", def: "امتناع النفس وانقباضها عن القبائح والفزع منها هيبة من الله ومحبة له." },
+        { term: "البيئة", def: "المحيط أو الوسط الذي يعيش فيه الإنسان بمكوناته وموارده المادية والطبيعية والاجتماعية." },
+        { term: "الاستخلاف", def: "اختيار الإنسان ليكون خليفة الله في الأرض لعبادته وإعمارها وإصلاحها." },
+        { term: "عمارة الأرض", def: "تعمير الأرض بالعمل الصالح المادي والمعنوي المؤدي للانتفاع بخيراتها بلا إفساد." },
+        { term: "عثمان بن عفان", def: "ثالث الخلفاء الراشدين، يلقب بذي النورين، استشهد سنة 35 هجرية." },
+        { term: "صلح الحديبية", def: "معاهدة سلم وسلام عقدها المسلمون في ذي القعدة سنة ست للهجرة بمنطقة الحديبية." },
+        { term: "التفاوض", def: "أسلوب من أساليب حل النزاعات بين طرفين أو أكثر لتحقيق مصلحة أو هدف ما." },
+        { term: "الاستشارة", def: "طلب الرأي من أصحاب الخبرة والتجربة للحصول على المعلومات والنصائح اللازمة." }
+    ];
+
+    let currentList = [];
+    let score = 0, mistakes = 0, totalItems = 0;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(freq, type) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type; osc.connect(g); g.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    }
+
+    function startGame() {
+        currentList = [...allConcepts].sort(() => Math.random() - 0.5);
+        totalItems = currentList.length;
+        score = 0; mistakes = 0;
+        updateUI(); loadQuestion();
+    }
+
+    function updateUI() {
+        document.getElementById('score').innerText = score;
+        document.getElementById('mistakes').innerText = mistakes;
+        document.getElementById('remaining').innerText = currentList.length;
+        const progress = ((totalItems - currentList.length) / totalItems) * 100;
+        document.getElementById('p-bar').style.width = progress + "%";
+    }
+
+    function loadQuestion() {
+        if (currentList.length === 0) { showEnd(); return; }
+        const task = currentList[currentList.length - 1];
+        const box = document.getElementById('definition-text');
+        box.innerText = task.def;
+        box.style.animation = 'none'; box.offsetHeight; box.style.animation = 'fadeIn 0.5s ease';
+
+        let opts = [task.term];
+        while(opts.length < 4) {
+            let r = allConcepts[Math.floor(Math.random()*allConcepts.length)].term;
+            if(!opts.includes(r)) opts.push(r);
+        }
+        opts.sort(() => Math.random() - 0.5);
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+        opts.forEach(o => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = o;
+            btn.onclick = (e) => check(e.target, o, task.term);
+            container.appendChild(btn);
+        });
+    }
+
+    function check(btn, selected, correct) {
+        if(selected === correct) {
+            playSound(600, 'sine');
+            btn.classList.add('correct-anim');
+            score++; currentList.pop();
+            confetti({ particleCount: 40, spread: 50, origin: { y: 0.8 } });
+            setTimeout(() => { updateUI(); loadQuestion(); }, 600);
+        } else {
+            playSound(150, 'square');
+            btn.classList.add('wrong-anim');
+            mistakes++; updateUI();
+            setTimeout(() => btn.classList.remove('wrong-anim'), 500);
+        }
+    }
+
+    function showEnd() {
+        document.getElementById('game-content').innerHTML = `
+            <div style="text-align:center; padding:20px;">
+                <h2 style="font-size:2.5rem; color:var(--gold);">🏆 بطل المفاهيم!</h2>
+                <p style="font-size:1.5rem;">لقد أتممت المراجعة بـ ${mistakes} أخطاء فقط</p>
+                <button class="option-btn start-btn" onclick="location.reload()">تحدي جديد 🔄</button>
+            </div>
+        `;
+        confetti({ particleCount: 300, spread: 150 });
+    }
+</script>
+</body>
+</html>
